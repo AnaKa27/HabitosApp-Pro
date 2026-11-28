@@ -1,0 +1,54 @@
+/* Reinicio básico y estilos del documento. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-slate-50);
+  color: var(--color-slate-900);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, dl, dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/* Espaciado entre bloques de mensajes y el contenido */
+.block-gap { margin-bottom: 1rem; }
+.block-gap--md { margin-bottom: 1.25rem; }
+.block-gap--lg { margin-bottom: 1.5rem; }
+
+/* Textos auxiliares */
+.text-muted { color: var(--color-slate-500); }
+.text-faint { color: var(--color-slate-400); }

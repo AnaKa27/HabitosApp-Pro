@@ -1,0 +1,108 @@
+/* Área de trabajo (panel principal). */
+.banner {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-primary-600), var(--color-teal-700));
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.banner__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #d1fae5;
+}
+.banner__total {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 2.5rem;
+}
+.banner__note {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #d1fae5;
+}
+
+.section-title {
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-slate-900);
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+@media (min-width: 640px) {
+  .module-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.module-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--color-slate-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s;
+}
+.module-card:hover { box-shadow: var(--shadow-md); }
+.module-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.module-card__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+}
+.module-card__info { flex: 1; min-width: 0; }
+.module-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-slate-900);
+}
+.module-card__title:hover { color: var(--color-primary-700); }
+.module-card__desc {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  color: var(--color-slate-600);
+}
+.module-card__count { text-align: right; }
+.module-card__count-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-slate-900);
+}
+.module-card__count-label {
+  font-size: 0.75rem;
+  color: var(--color-slate-500);
+}
+.module-card__count-error {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-red-600);
+}
+.module-card__count .spinner { color: var(--color-slate-400); }
+.module-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-slate-100);
+}

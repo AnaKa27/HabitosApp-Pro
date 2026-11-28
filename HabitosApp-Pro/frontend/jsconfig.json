@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    //"baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+// si no les funciona quiten los "//" para no comentar la linea 3.
