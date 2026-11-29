@@ -16,6 +16,9 @@ const PATHS = {
   bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />,
   food: (<><path d="M12 21c-4 0-8-3-8-8 0-4 3-7 8-7s8 3 8 7c0 5-4 8-8 8z" /><path d="M12 6c0-2 1-3 3-4" /></>),
   refresh: <path d="M20 11a8 8 0 10-2.3 6.3M20 4v7h-7" />,
+  users: (<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6" /><path d="M16 4.5a3.5 3.5 0 010 7M18 14.5c2.2.6 3.5 2.6 3.5 5.5" /></>),
+  logout: (<><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></>),
+  clipboard: (<><rect x="6" y="4" width="12" height="17" rx="2" /><path d="M9 4h6v3H9zM9 12h6M9 16h6" /></>),
 };
 
 // "size" define el ancho y alto en píxeles (20 por defecto).
