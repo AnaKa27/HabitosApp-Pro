@@ -1,3 +1,13 @@
+# Dependencias y builds
+node_modules/
+.next/
+out/
 
-HabitosApp-Pro/backend/.env
-HabitosApp-Pro/frontend/.env.local
+# Variables de entorno reales (NUNCA se suben). Las plantillas .env.example sí.
+.env
+.env.*
+!.env.example
+
+# Otros
+*.log
+.DS_Store

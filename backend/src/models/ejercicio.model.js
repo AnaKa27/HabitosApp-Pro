@@ -1,5 +1,6 @@
 // Capa de modelo: consultas SQL parametrizadas sobre ejercicios.
 const pool = require("../config/db");
+const updateById = require("../utils/buildUpdate");
 
 const COLUMNS = `id, nombre, grupo_muscular, descripcion, nivel, calorias_por_minuto, activo`;
 
@@ -23,29 +24,15 @@ const create = async ({ nombre, grupo_muscular, descripcion, nivel, calorias_por
   return rows[0];
 };
 
-const update = async (id, { nombre, grupo_muscular, descripcion, nivel, calorias_por_minuto, activo }) => {
-  const { rows } = await pool.query(
-    `UPDATE ejercicios
-        SET nombre = COALESCE($1, nombre),
-            grupo_muscular = COALESCE($2, grupo_muscular),
-            descripcion = COALESCE($3, descripcion),
-            nivel = COALESCE($4, nivel),
-            calorias_por_minuto = COALESCE($5, calorias_por_minuto),
-            activo = COALESCE($6, activo)
-      WHERE id = $7
-      RETURNING ${COLUMNS}`,
-    [
-      nombre || null,
-      grupo_muscular || null,
-      descripcion || null,
-      nivel || null,
-      calorias_por_minuto ?? null,
-      activo ?? null,
-      id,
-    ]
-  );
-  return rows[0] || null;
-};
+const update = (id, values) =>
+  updateById({
+    table: "ejercicios",
+    columns: ["nombre", "grupo_muscular", "descripcion", "nivel", "calorias_por_minuto", "activo"],
+    nullable: ["descripcion", "calorias_por_minuto"],
+    returning: COLUMNS,
+    id,
+    values,
+  });
 
 const remove = async (id) => {
   const { rowCount } = await pool.query("DELETE FROM ejercicios WHERE id = $1", [id]);
