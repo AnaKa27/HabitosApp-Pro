@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { setFlash } from "@/lib/flash";
 import { RESOURCES, words } from "@/lib/resources";
 import useFlash from "@/hooks/useFlash";
@@ -26,6 +27,8 @@ export default function ResourceDetail({ resource: resourceKey, id }) {
   const [error, setError] = useState(null);
   const [flash, clearFlash] = useFlash();
   const lookups = useLookups(resource);
+  const { usuario } = useAuth();
+  const esCuentaPropia = resource.noSelfDelete && usuario && String(usuario.id) === String(id);
 
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -58,7 +61,7 @@ export default function ResourceDetail({ resource: resourceKey, id }) {
     }
   };
 
-  const fields = resource.fields;
+  const fields = resource.fields.filter((f) => f.type !== "password"); // nunca se muestra la clave
 
   return (
     <>
@@ -74,9 +77,11 @@ export default function ResourceDetail({ resource: resourceKey, id }) {
             <Button href={`${resource.path}/${id}/editar`}>
               <Icon name="pencil" size={16} /> Editar
             </Button>
-            <Button variant="danger" onClick={() => { setDeleteError(null); setConfirming(true); }}>
-              <Icon name="trash" size={16} /> Eliminar
-            </Button>
+            {!esCuentaPropia && (
+              <Button variant="danger" onClick={() => { setDeleteError(null); setConfirming(true); }}>
+                <Icon name="trash" size={16} /> Eliminar
+              </Button>
+            )}
           </>
         )}
       </PageHeader>

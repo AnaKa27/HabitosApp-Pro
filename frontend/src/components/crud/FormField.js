@@ -1,5 +1,5 @@
 // Campo de formulario: etiqueta + control + ayuda + mensaje de error.
-export default function FormField({ field, value, error, options = [], disabled, onChange }) {
+export default function FormField({ field, value, error, options = [], disabled, locked = false, onChange }) {
   const id = `field-${field.name}`;
   const inputClass = `input${error ? " input--error" : ""}`;
   const describedBy = error ? `${id}-error` : field.help ? `${id}-help` : undefined;
@@ -44,7 +44,8 @@ export default function FormField({ field, value, error, options = [], disabled,
   } else {
     control = (
       <input id={id} value={value} disabled={disabled} placeholder={field.placeholder}
-        type={field.type === "number" ? "number" : "text"}
+        type={field.type === "number" ? "number" : field.type === "email" || field.type === "password" ? field.type : "text"}
+        autoComplete={field.type === "password" ? "new-password" : field.type === "email" ? "off" : undefined}
         step={field.type === "number" ? "any" : undefined}
         min={field.type === "number" ? field.min : undefined}
         max={field.type === "number" ? field.max : undefined}
@@ -69,7 +70,7 @@ export default function FormField({ field, value, error, options = [], disabled,
       {error ? (
         <p id={`${id}-error`} className="field__error">{error}</p>
       ) : (
-        field.help && <p id={`${id}-help`} className="field__help">{field.help}</p>
+        (locked ? field.lockHelp : field.help) && <p id={`${id}-help`} className="field__help">{locked ? field.lockHelp : field.help}</p>
       )}
     </div>
   );

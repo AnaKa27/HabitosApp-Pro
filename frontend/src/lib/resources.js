@@ -78,6 +78,43 @@ export const RESOURCES = {
     ],
   },
 
+  // Gestión de usuarios (solo administrador). No es un catálogo: "sistema: true"
+  // lo deja fuera del área de trabajo (RESOURCE_LIST), que solo cuenta catálogos.
+  //  - form: "create" -> el campo solo aparece al crear (la clave no se edita).
+  //  - patchPath: al EDITAR, el campo no viaja en el PUT sino en PATCH {apiPath}/{id}/{patchPath}.
+  //  - lockOnSelf: se bloquea cuando el administrador edita su propia cuenta.
+  //  - noSelfDelete: el administrador no puede eliminar su propia cuenta.
+  usuarios: {
+    key: "usuarios",
+    path: "/usuarios",
+    apiPath: "/usuarios",
+    singular: "usuario",
+    plural: "Usuarios",
+    gender: "m",
+    sistema: true,
+    noSelfDelete: true,
+    description: "Cuentas de acceso al sistema y su rol. Solo el administrador las gestiona.",
+    icon: "users",
+    fields: [
+      { name: "nombre", label: "Nombre", type: "text", required: true, maxLength: 100, list: true, form: "both", placeholder: "Nombre completo" },
+      { name: "email", label: "Correo electrónico", type: "email", required: true, maxLength: 150, list: true, form: "both", placeholder: "usuario@correo.com" },
+      { name: "password", label: "Contraseña", type: "password", required: true, minLength: 8, maxLength: 72, form: "create", help: "Mínimo 8 caracteres. Solo se define al crear la cuenta." },
+      {
+        name: "rol", label: "Rol", type: "select", required: true, default: "usuario", list: true, form: "both",
+        patchPath: "rol", lockOnSelf: true, lockHelp: "No puede cambiar su propio rol.",
+        tones: { administrador: "sky", nutricionista: "green", entrenador: "amber", usuario: "slate" },
+        options: [
+          { value: "administrador", label: "Administrador" },
+          { value: "nutricionista", label: "Nutricionista" },
+          { value: "entrenador", label: "Entrenador" },
+          { value: "usuario", label: "Usuario" },
+        ],
+      },
+      { name: "activo", label: "Estado", type: "boolean", default: true, list: true, form: "edit", lockOnSelf: true, lockHelp: "No puede desactivar su propia cuenta.", trueLabel: "Activo", falseLabel: "Inactivo" },
+      { name: "created_at", label: "Fecha de creación", type: "datetime", form: false },
+    ],
+  },
+
   alimentos: {
     key: "alimentos",
     path: "/alimentos",
@@ -99,7 +136,8 @@ export const RESOURCES = {
   },
 };
 
-export const RESOURCE_LIST = Object.values(RESOURCES);
+// Catálogos del área de trabajo (excluye módulos de sistema como usuarios).
+export const RESOURCE_LIST = Object.values(RESOURCES).filter((r) => !r.sistema);
 
 // Frases según el género del sustantivo ("el hábito" / "la categoría").
 export function words(resource) {

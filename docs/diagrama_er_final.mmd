@@ -1,0 +1,67 @@
+erDiagram
+    usuarios ||--o{ refresh_tokens : "tiene sesiones"
+    usuarios ||--o{ registros_habito : "registra"
+    habitos ||--o{ registros_habito : "es registrado en"
+    categorias_habito ||--o{ habitos : "agrupa"
+
+    usuarios {
+        SERIAL id PK
+        VARCHAR nombre
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR rol "CHECK 4 roles"
+        BOOLEAN activo
+        TIMESTAMPTZ created_at
+    }
+    refresh_tokens {
+        SERIAL id PK
+        INTEGER usuario_id FK "ON DELETE CASCADE"
+        VARCHAR token_hash
+        TIMESTAMPTZ expires_at
+        BOOLEAN revoked
+    }
+    registros_habito {
+        SERIAL id PK
+        INTEGER usuario_id FK
+        INTEGER habito_id FK
+        DATE fecha
+        NUMERIC cantidad "CHECK mayor que 0"
+        TEXT nota
+        TIMESTAMPTZ created_at
+    }
+    categorias_habito {
+        SERIAL id PK
+        VARCHAR nombre UK
+        VARCHAR descripcion
+        CHAR color_hex
+    }
+    habitos {
+        SERIAL id PK
+        INTEGER categoria_id FK
+        VARCHAR nombre
+        TEXT descripcion
+        VARCHAR unidad_medida
+        NUMERIC meta_diaria_sugerida
+        BOOLEAN es_predefinido
+        BOOLEAN activo
+        TIMESTAMPTZ created_at
+    }
+    ejercicios {
+        SERIAL id PK
+        VARCHAR nombre UK
+        VARCHAR grupo_muscular
+        TEXT descripcion
+        VARCHAR nivel
+        NUMERIC calorias_por_minuto
+        BOOLEAN activo
+    }
+    alimentos {
+        SERIAL id PK
+        VARCHAR nombre UK
+        VARCHAR grupo
+        NUMERIC calorias_100g
+        NUMERIC proteinas_100g
+        NUMERIC carbohidratos_100g
+        NUMERIC grasas_100g
+        BOOLEAN activo
+    }

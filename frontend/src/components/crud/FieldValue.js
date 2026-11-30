@@ -30,7 +30,7 @@ export default function FieldValue({ field, value, labels }) {
       return <span>{formatDate(value)}</span>;
     case "select": {
       const opt = field.options?.find((o) => o.value === value);
-      return <Badge tone={NIVEL_TONE[value] || "slate"}>{opt ? opt.label : value}</Badge>;
+      return <Badge tone={NIVEL_TONE[value] || field.tones?.[value] || "slate"}>{opt ? opt.label : value}</Badge>;
     }
     default:
       return <span>{String(value)}</span>;

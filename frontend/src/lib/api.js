@@ -151,6 +151,9 @@ export const api = {
   update: (resource, id, data) =>
     request(`${resource}/${id}`, { method: "PUT", body: data }),
   remove: (resource, id) => request(`${resource}/${id}`, { method: "DELETE" }),
+  // PATCH sobre un subrecurso (ej. api.patch("/usuarios", 3, "rol", { rol: "entrenador" })).
+  patch: (resource, id, sub, data) =>
+    request(`${resource}/${id}/${sub}`, { method: "PATCH", body: data }),
 };
 
 // Operaciones de autenticación.

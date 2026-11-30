@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { RESOURCES, words } from "@/lib/resources";
 import useFlash from "@/hooks/useFlash";
 import useLookups from "@/hooks/useLookups";
@@ -27,6 +28,7 @@ export default function ResourceList({ resource: resourceKey }) {
   const [notice, setNotice] = useState(null);
   const [flash, clearFlash] = useFlash();
   const lookups = useLookups(resource);
+  const { usuario } = useAuth();
 
   const [target, setTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -171,7 +173,9 @@ export default function ResourceList({ resource: resourceKey }) {
                               <Icon name="pencil" size={16} />
                             </Button>
                             <Button variant="ghost-danger" iconOnly onClick={() => { setDeleteError(null); setTarget(row); }}
-                              aria-label={`Eliminar ${row.nombre}`} title="Eliminar">
+                              disabled={resource.noSelfDelete && row.id === usuario?.id}
+                              aria-label={`Eliminar ${row.nombre}`}
+                              title={resource.noSelfDelete && row.id === usuario?.id ? "No puede eliminar su propia cuenta" : "Eliminar"}>
                               <Icon name="trash" size={16} />
                             </Button>
                           </div>

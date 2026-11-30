@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { setFlash } from "@/lib/flash";
 import { RESOURCES, words } from "@/lib/resources";
 import useLookups from "@/hooks/useLookups";
@@ -50,6 +51,12 @@ function validate(fields, values) {
       else if (!f.minExclusive && f.min !== undefined && n < f.min) errors[f.name] = `No puede ser menor que ${f.min}.`;
       else if (f.max !== undefined && n > f.max) errors[f.name] = `No puede ser mayor que ${f.max}.`;
     }
+    if (f.type === "email" && !/^\S+@\S+\.\S+$/.test(v.trim())) {
+      errors[f.name] = "Ingrese un correo electrónico válido.";
+    }
+    if (f.minLength && typeof v === "string" && v.length < f.minLength) {
+      errors[f.name] = `Debe tener al menos ${f.minLength} caracteres.`;
+    }
     if (f.maxLength && typeof v === "string" && v.trim().length > f.maxLength) {
       errors[f.name] = `Máximo ${f.maxLength} caracteres.`;
     }
@@ -64,7 +71,9 @@ function buildPayload(fields, values, isEdit) {
   const payload = {};
   for (const f of fields) {
     const v = values[f.name];
-    if (f.type === "boolean") payload[f.name] = !!v;
+    if (isEdit && f.patchPath) continue; // viaja por su propio endpoint (ver onSubmit)
+    if (f.type === "password") payload[f.name] = v; // la clave no se recorta
+    else if (f.type === "boolean") payload[f.name] = !!v;
     else if (typeof v === "string" && v.trim() === "") {
       if (isEdit && f.nullable) payload[f.name] = null;
     }
@@ -81,12 +90,18 @@ export default function ResourceForm({ resource: resourceKey, mode, id }) {
   const w = words(resource);
   const router = useRouter();
   const isEdit = mode === "edit";
-  const fields = resource.fields.filter((f) => f.form === "both" || (isEdit && f.form === "edit"));
+  const fields = resource.fields.filter(
+    (f) => f.form === "both" || (isEdit && f.form === "edit") || (!isEdit && f.form === "create")
+  );
+  const { usuario } = useAuth();
+  // Campos que no se pueden tocar cuando el administrador edita su propia cuenta.
+  const bloqueado = (f) => isEdit && f.lockOnSelf && usuario && String(usuario.id) === String(id);
 
   const lookups = useLookups(resource);
   const [loading, setLoading] = useState(isEdit);
   const [loadError, setLoadError] = useState(null);
   const [values, setValues] = useState(() => initialValues(fields, null));
+  const [original, setOriginal] = useState(null); // valores cargados (para detectar qué cambió)
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -97,7 +112,11 @@ export default function ResourceForm({ resource: resourceKey, mode, id }) {
     (async () => {
       try {
         const record = await api.get(resource.apiPath, id);
-        if (!cancelled) setValues(initialValues(fields, record));
+        if (!cancelled) {
+          const inicial = initialValues(fields, record);
+          setValues(inicial);
+          setOriginal(inicial);
+        }
       } catch (err) {
         if (!cancelled) setLoadError(err.message);
       } finally {
@@ -127,6 +146,17 @@ export default function ResourceForm({ resource: resourceKey, mode, id }) {
       const payload = buildPayload(fields, values, isEdit);
       if (isEdit) {
         await api.update(resource.apiPath, id, payload);
+        // Campos con endpoint propio (ej. el rol del usuario): solo si cambiaron.
+        for (const f of fields.filter((x) => x.patchPath && !bloqueado(x))) {
+          if (values[f.name] === original?.[f.name]) continue;
+          try {
+            await api.patch(resource.apiPath, id, f.patchPath, { [f.name]: values[f.name] });
+          } catch (err) {
+            setSubmitError(`Los demás datos se guardaron, pero no se pudo cambiar ${f.label.toLowerCase()}: ${err.message}`);
+            setSubmitting(false);
+            return;
+          }
+        }
         setFlash(`${w.art[0].toUpperCase()}${w.art.slice(1)} ${resource.singular} fue ${w.actualizado} correctamente.`);
         router.push(`${resource.path}/${id}`);
       } else {
@@ -180,7 +210,8 @@ export default function ResourceForm({ resource: resourceKey, mode, id }) {
             <div className="form-grid">
               {fields.map((f) => (
                 <FormField key={f.name} field={f} value={values[f.name]} error={errors[f.name]}
-                  options={lookups.options[f.name]} disabled={submitting || (f.lookup && lookups.loading)}
+                  options={lookups.options[f.name]} locked={bloqueado(f)}
+                  disabled={submitting || (f.lookup && lookups.loading) || bloqueado(f)}
                   onChange={onChange} />
               ))}
             </div>
