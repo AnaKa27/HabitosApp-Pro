@@ -1,5 +1,6 @@
 // Capa de modelo: consultas SQL parametrizadas sobre alimentos.
 const pool = require("../config/db");
+const updateById = require("../utils/buildUpdate");
 
 const COLUMNS = `id, nombre, grupo, calorias_100g, proteinas_100g, carbohidratos_100g, grasas_100g, activo`;
 
@@ -30,34 +31,15 @@ const create = async ({ nombre, grupo, calorias_100g, proteinas_100g, carbohidra
   return rows[0];
 };
 
-const update = async (
-  id,
-  { nombre, grupo, calorias_100g, proteinas_100g, carbohidratos_100g, grasas_100g, activo }
-) => {
-  const { rows } = await pool.query(
-    `UPDATE alimentos
-        SET nombre = COALESCE($1, nombre),
-            grupo = COALESCE($2, grupo),
-            calorias_100g = COALESCE($3, calorias_100g),
-            proteinas_100g = COALESCE($4, proteinas_100g),
-            carbohidratos_100g = COALESCE($5, carbohidratos_100g),
-            grasas_100g = COALESCE($6, grasas_100g),
-            activo = COALESCE($7, activo)
-      WHERE id = $8
-      RETURNING ${COLUMNS}`,
-    [
-      nombre || null,
-      grupo || null,
-      calorias_100g ?? null,
-      proteinas_100g ?? null,
-      carbohidratos_100g ?? null,
-      grasas_100g ?? null,
-      activo ?? null,
-      id,
-    ]
-  );
-  return rows[0] || null;
-};
+const update = (id, values) =>
+  updateById({
+    table: "alimentos",
+    columns: ["nombre", "grupo", "calorias_100g", "proteinas_100g", "carbohidratos_100g", "grasas_100g", "activo"],
+    nullable: [],
+    returning: COLUMNS,
+    id,
+    values,
+  });
 
 const remove = async (id) => {
   const { rowCount } = await pool.query("DELETE FROM alimentos WHERE id = $1", [id]);

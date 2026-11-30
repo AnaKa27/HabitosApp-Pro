@@ -1,5 +1,6 @@
 // Capa de modelo: consultas SQL parametrizadas sobre categorias_habito.
 const pool = require("../config/db");
+const updateById = require("../utils/buildUpdate");
 
 const findAll = async () => {
   const { rows } = await pool.query(
@@ -26,18 +27,15 @@ const create = async ({ nombre, descripcion, color_hex }) => {
   return rows[0];
 };
 
-const update = async (id, { nombre, descripcion, color_hex }) => {
-  const { rows } = await pool.query(
-    `UPDATE categorias_habito
-        SET nombre = COALESCE($1, nombre),
-            descripcion = COALESCE($2, descripcion),
-            color_hex = COALESCE($3, color_hex)
-      WHERE id = $4
-      RETURNING id, nombre, descripcion, color_hex`,
-    [nombre || null, descripcion || null, color_hex || null, id]
-  );
-  return rows[0] || null;
-};
+const update = (id, values) =>
+  updateById({
+    table: "categorias_habito",
+    columns: ["nombre", "descripcion", "color_hex"],
+    nullable: ["descripcion"],
+    returning: "id, nombre, descripcion, color_hex",
+    id,
+    values,
+  });
 
 const remove = async (id) => {
   const { rowCount } = await pool.query(

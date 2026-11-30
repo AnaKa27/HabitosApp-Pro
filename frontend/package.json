@@ -1,0 +1,17 @@
+{
+  "name": "habitosapp-pro-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend de HabitosApp Pro - Tarea 3 (interfaz CRUD de categorias_habito, habitos, ejercicios y alimentos)",
+  "scripts": {
+    "dev": "node scripts/next-con-env.mjs dev",
+    "build": "next build",
+    "start": "node scripts/next-con-env.mjs start"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}
