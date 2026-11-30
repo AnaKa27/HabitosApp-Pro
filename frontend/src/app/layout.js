@@ -1,6 +1,7 @@
 import "@fontsource-variable/inter";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
+import { AuthProvider } from "@/context/AuthContext";
+import AppShell from "@/components/auth/AppShell";
 
 export const metadata = {
   title: {
@@ -14,10 +15,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="es">
       <body>
-        <Navbar />
-        <div className="app-content">
-          <main className="app-main">{children}</main>
-        </div>
+        {/* AuthProvider comparte el usuario de la sesión con toda la aplicación;
+            AppShell protege las rutas y dibuja el menú y el contenido. */}
+        <AuthProvider>
+          <AppShell>{children}</AppShell>
+        </AuthProvider>
       </body>
     </html>
   );

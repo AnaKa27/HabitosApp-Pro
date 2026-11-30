@@ -1,0 +1,104 @@
+/* Pantalla de inicio de sesión. La pantalla cubre todo el viewport (incluido el
+   menú lateral) y centra la tarjeta del formulario. */
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: var(--color-slate-50);
+}
+.login-card {
+  width: 100%;
+  max-width: 24rem;
+  box-shadow: var(--shadow-md);
+}
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.login-brand__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-500);
+  color: #fff;
+}
+.login-brand__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-slate-900);
+}
+.login-brand__subtitle {
+  font-size: 0.875rem;
+  color: var(--color-slate-500);
+}
+.login-form {
+  display: grid;
+  gap: 1.25rem;
+}
+.login-submit { width: 100%; justify-content: center; }
+
+/* ---- Usuario en el menú: datos de la sesión y cerrar sesión ---- */
+.sidebar__user {
+  margin-top: auto;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-slate-800);
+}
+.sidebar__user + .sidebar__footer { margin-top: 0.75rem; }
+.user-box__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+}
+.user-box__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--color-slate-400);
+}
+.user-box__rol {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-primary-600);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff;
+}
+.user-box__logout {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-slate-600);
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-slate-200);
+}
+.user-box__logout:hover { background: var(--color-slate-700); color: #fff; }
+
+/* En móvil el menú puede ser largo: que se pueda desplazar. */
+.mobile-menu {
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+.mobile-menu .sidebar__user { margin-top: 1rem; }
