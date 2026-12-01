@@ -1,0 +1,17 @@
+# Dependencias y builds
+node_modules/
+.next/
+out/
+
+# Variables de entorno reales (NUNCA se suben). Las plantillas .env.example sí.
+.env
+.env.*
+!.env.example
+
+# Otros
+*.log
+.DS_Store
+
+# QA: credenciales locales y resultados
+qa/qa.env
+qa/resultados_qa.*

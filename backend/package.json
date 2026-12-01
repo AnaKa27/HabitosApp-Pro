@@ -1,0 +1,20 @@
+{
+  "name": "habitosapp-pro-backend",
+  "version": "2.0.0",
+  "description": "API REST de HabitosApp Pro - Tarea 4 (autenticación JWT, roles y CRUD de catálogos)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed:admin": "node scripts/seed-admin.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0"
+  }
+}
