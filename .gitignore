@@ -11,3 +11,7 @@ out/
 # Otros
 *.log
 .DS_Store
+
+# QA: credenciales locales y resultados
+qa/qa.env
+qa/resultados_qa.*

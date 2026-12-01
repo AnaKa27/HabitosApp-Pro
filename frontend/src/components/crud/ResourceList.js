@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { puede } from "@/lib/permisos";
 import { RESOURCES, words } from "@/lib/resources";
 import useFlash from "@/hooks/useFlash";
 import useLookups from "@/hooks/useLookups";
@@ -19,6 +21,11 @@ export default function ResourceList({ resource: resourceKey }) {
   const resource = RESOURCES[resourceKey];
   const w = words(resource);
   const columns = useMemo(() => resource.fields.filter((f) => f.list), [resource]);
+
+  // Crear, editar y eliminar solo se muestran al rol dueño del módulo. Es una ayuda
+  // visual: el backend valida el rol de todos modos (403).
+  const { usuario } = useAuth();
+  const puedeEscribir = puede(usuario?.rol, resource.key, "escribir");
 
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -87,9 +94,11 @@ export default function ResourceList({ resource: resourceKey }) {
         <Button variant="secondary" onClick={load} disabled={loading}>
           <Icon name="refresh" size={16} /> Actualizar
         </Button>
-        <Button href={`${resource.path}/nuevo`}>
-          <Icon name="plus" size={16} /> {w.nuevo} {resource.singular}
-        </Button>
+        {puedeEscribir && (
+          <Button href={`${resource.path}/nuevo`}>
+            <Icon name="plus" size={16} /> {w.nuevo} {resource.singular}
+          </Button>
+        )}
       </PageHeader>
 
       {message && (
@@ -115,11 +124,13 @@ export default function ResourceList({ resource: resourceKey }) {
           </div>
         ) : rows.length === 0 ? (
           <EmptyState title={`Aún no hay ${resource.plural.toLowerCase()} registrados`}>
-            <div className="empty-state__action">
-              <Button href={`${resource.path}/nuevo`}>
-                <Icon name="plus" size={16} /> Crear {w.una} {resource.singular}
-              </Button>
-            </div>
+            {puedeEscribir && (
+              <div className="empty-state__action">
+                <Button href={`${resource.path}/nuevo`}>
+                  <Icon name="plus" size={16} /> Crear {w.una} {resource.singular}
+                </Button>
+              </div>
+            )}
           </EmptyState>
         ) : (
           <>
@@ -167,13 +178,17 @@ export default function ResourceList({ resource: resourceKey }) {
                             <Button href={`${resource.path}/${row.id}`} variant="ghost" iconOnly aria-label={`Ver ${row.nombre}`} title="Ver detalle">
                               <Icon name="eye" size={16} />
                             </Button>
-                            <Button href={`${resource.path}/${row.id}/editar`} variant="ghost" iconOnly aria-label={`Editar ${row.nombre}`} title="Editar">
-                              <Icon name="pencil" size={16} />
-                            </Button>
-                            <Button variant="ghost-danger" iconOnly onClick={() => { setDeleteError(null); setTarget(row); }}
-                              aria-label={`Eliminar ${row.nombre}`} title="Eliminar">
-                              <Icon name="trash" size={16} />
-                            </Button>
+                            {puedeEscribir && (
+                              <>
+                                <Button href={`${resource.path}/${row.id}/editar`} variant="ghost" iconOnly aria-label={`Editar ${row.nombre}`} title="Editar">
+                                  <Icon name="pencil" size={16} />
+                                </Button>
+                                <Button variant="ghost-danger" iconOnly onClick={() => { setDeleteError(null); setTarget(row); }}
+                                  aria-label={`Eliminar ${row.nombre}`} title="Eliminar">
+                                  <Icon name="trash" size={16} />
+                                </Button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>

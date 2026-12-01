@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { puede } from "@/lib/permisos";
 import { RESOURCE_LIST, words } from "@/lib/resources";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -12,6 +14,7 @@ import { Spinner } from "@/components/ui/Spinner";
 
 // Área de Trabajo: panel principal con acceso a cada módulo y su total de registros.
 export default function Workspace() {
+  const { usuario } = useAuth();
   const [counts, setCounts] = useState({});
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
@@ -94,9 +97,11 @@ export default function Workspace() {
                 <Button href={r.path} variant="secondary">
                   <Icon name="eye" size={16} /> Ver listado
                 </Button>
-                <Button href={`${r.path}/nuevo`}>
-                  <Icon name="plus" size={16} /> {w.nuevo} {r.singular}
-                </Button>
+                {puede(usuario?.rol, r.key, "escribir") && (
+                  <Button href={`${r.path}/nuevo`}>
+                    <Icon name="plus" size={16} /> {w.nuevo} {r.singular}
+                  </Button>
+                )}
               </div>
             </article>
           );

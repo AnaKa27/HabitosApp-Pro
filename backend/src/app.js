@@ -12,6 +12,9 @@ app.get("/", (req, res) => {
     data: {
       mensaje: "API de HabitosApp Pro funcionando correctamente.",
       rutas: {
+        auth: "/api/auth (login, refresh, logout, me)",
+        usuarios: "/api/usuarios",
+        registrosHabito: "/api/registros-habito",
         categoriasHabito: "/api/categorias-habito",
         habitos: "/api/habitos",
         ejercicios: "/api/ejercicios",

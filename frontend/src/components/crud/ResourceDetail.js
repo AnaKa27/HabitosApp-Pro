@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { puede } from "@/lib/permisos";
 import { setFlash } from "@/lib/flash";
 import { RESOURCES, words } from "@/lib/resources";
 import useFlash from "@/hooks/useFlash";
@@ -20,6 +22,10 @@ export default function ResourceDetail({ resource: resourceKey, id }) {
   const resource = RESOURCES[resourceKey];
   const w = words(resource);
   const router = useRouter();
+
+  // Editar y eliminar solo se muestran al rol dueño del módulo (el backend valida igual).
+  const { usuario } = useAuth();
+  const puedeEscribir = puede(usuario?.rol, resource.key, "escribir");
 
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -71,12 +77,16 @@ export default function ResourceDetail({ resource: resourceKey, id }) {
         </Button>
         {record && (
           <>
-            <Button href={`${resource.path}/${id}/editar`}>
-              <Icon name="pencil" size={16} /> Editar
-            </Button>
-            <Button variant="danger" onClick={() => { setDeleteError(null); setConfirming(true); }}>
-              <Icon name="trash" size={16} /> Eliminar
-            </Button>
+            {puedeEscribir && (
+              <>
+                <Button href={`${resource.path}/${id}/editar`}>
+                  <Icon name="pencil" size={16} /> Editar
+                </Button>
+                <Button variant="danger" onClick={() => { setDeleteError(null); setConfirming(true); }}>
+                  <Icon name="trash" size={16} /> Eliminar
+                </Button>
+              </>
+            )}
           </>
         )}
       </PageHeader>

@@ -1,4 +1,4 @@
-# HabitosApp Pro — Frontend (Tarea 3)
+# HabitosApp Pro — Frontend (Tareas 3 y 4)
 
 Interfaz web en **Next.js 15** (App Router) con **CSS tradicional** (hojas de estilo en `src/styles/`) que consume
 el API REST del backend mediante **Fetch API**. Implementa el CRUD completo de `categorias_habito`, `habitos`,
@@ -76,3 +76,10 @@ formulario y el detalle. En el hábito, la categoría se elige de una lista carg
 - **Tipografía:** Inter (paquete local `@fontsource-variable/inter`).
 - **Navegación:** menú lateral fijo en escritorio; barra superior con menú desplegable en móvil.
 - **Estilos:** CSS tradicional con nombres de clase por componente (`.btn`, `.card`, `.table`, `.modal`…), sin Tailwind.
+
+## Sesión, roles y guardas de ruta (Tarea 4)
+- `src/lib/authStorage.js` guarda el access y el refresh token en `localStorage` (decisión por simplicidad; la alternativa más segura son cookies `httpOnly`).
+- `src/lib/api.js` envía `Authorization: Bearer <access>` y, ante un `401` con `codigo: "TOKEN_EXPIRED"`, renueva la sesión una sola vez con `/auth/refresh` y repite la petición.
+- `src/context/AuthContext.js` expone `useAuth()` con `usuario`, `cargando`, `login`, `logout` y `tieneRol`.
+- `src/components/auth/AppShell.js` y `RutaProtegida.js`: sin sesión redirigen a `/login`; con un rol sin permiso muestran «acceso denegado».
+- `src/lib/permisos.js` es la matriz de permisos por rol. Con ella el menú, el listado, el detalle y el área de trabajo muestran u ocultan **Nuevo, Editar y Eliminar**. Es solo una ayuda visual: el backend valida cada petición (401 y 403).
